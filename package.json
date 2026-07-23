@@ -1,0 +1,15 @@
+{
+  "name": "lingxun-groupchat-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test",
+    "build:pages": "node scripts/prepare-pages.mjs",
+    "preview:pages": "node scripts/serve-pages.mjs dist"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
