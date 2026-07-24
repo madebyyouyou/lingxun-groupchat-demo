@@ -258,8 +258,9 @@ test("README states the release boundaries and ownership clearly", async () => {
   assert.match(readme, /prompts\/prompts\.public\.mjs/);
   assert.match(readme, /正式公开|发布前|录屏.*隐私/i);
   assert.match(readme, /不授予开源许可|all rights reserved/i);
-  assert.doesNotMatch(readme, /https:\/\/madebyyouyou\.github\.io\/lingxun-groupchat-demo/i);
-  assert.doesNotMatch(readme, /https:\/\/github\.com\/madebyyouyou\/lingxun-groupchat-demo/i);
+  assert.match(readme, /https:\/\/madebyyouyou\.github\.io\/lingxun-groupchat-demo\//i);
+  assert.match(readme, /https:\/\/madebyyouyou\.github\.io\/lingxun-groupchat-demo\/video\//i);
+  assert.match(readme, /https:\/\/github\.com\/madebyyouyou\/fake-pill-shop-demo/i);
 });
 
 test("third-party and original-work notices are complete", async () => {
