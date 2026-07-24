@@ -296,6 +296,20 @@
       -webkit-backdrop-filter:blur(8px) saturate(1.42) url(#lqGlass);
     }
   }
+  #infoScreen{
+    position:fixed;inset:0;z-index:48;display:flex;justify-content:center;background:var(--status-bg);
+    transform:translateX(100%);visibility:hidden;
+    transition:transform .3s cubic-bezier(.33,1,.68,1),visibility 0s .3s}
+  #infoScreen.open{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.33,1,.68,1),visibility 0s 0s}
+  #infoScreen .set-back{border:0;background:transparent;color:#2b2924;font:inherit;font-size:28px;cursor:pointer}
+  .info-card{padding:16px;border:1px solid rgba(70,62,48,.2);border-radius:14px;background:rgba(255,253,247,.58)}
+  .info-card+.info-card{margin-top:12px}
+  .info-card h2{margin:0 0 8px;font-size:17px}
+  .info-card p{margin:0;line-height:1.7}
+  .info-search{width:100%;margin-bottom:16px;padding:11px 14px;border:1px solid rgba(70,62,48,.28);border-radius:999px;background:rgba(255,253,247,.72);font:inherit}
+  [data-runtime="showcase"] .conversation-settings{opacity:.5;pointer-events:none}
+  [data-runtime="showcase"] .is-disabled{opacity:.45;pointer-events:none}
+  [data-runtime="showcase"] .xinput:disabled{color:#7a7263;-webkit-text-fill-color:#7a7263;opacity:1}
 </style>
 </head>
 <body>
@@ -373,7 +387,7 @@
       <div class="set-scroll">
 
         <!-- 一 · 回合 · 额度 -->
-        <div>
+        <div class="conversation-settings">
           <div class="set-sec-h"><div class="set-enso"><span>一</span></div><span class="set-sec-t">回合 · 额度</span><div class="set-rule"></div></div>
           <div class="set-row mid">
             <div class="set-label solo">对话模型 · 力度</div>
@@ -416,7 +430,7 @@
         </div>
 
         <!-- 二 · 自发 · 冒泡 -->
-        <div>
+        <div class="conversation-settings">
           <div class="set-sec-h"><div class="set-enso"><span>二</span></div><span class="set-sec-t">自发 · 冒泡</span><div class="set-rule"></div></div>
           <div class="set-row mid"><div class="set-label solo">开启真实计时器</div><div class="tog" id="togTimer"><div class="knob"></div></div></div>
           <div class="set-div"></div>
@@ -430,7 +444,7 @@
         </div>
 
         <!-- 三 · 勘验 · 调试 -->
-        <div>
+        <div class="conversation-settings">
           <div class="set-sec-h"><div class="set-enso"><span>三</span></div><span class="set-sec-t">勘验 · 调试</span><div class="set-rule"></div></div>
           <div class="set-row mid"><div class="set-label solo" style="line-height:1.45">显示发给每个角色的 prompt<br>＋ 谁 PASS 了</div><div class="tog" id="togDebug"><div class="knob"></div></div></div>
           <div class="set-desc wide">用来核对「角色隔离」与上下文压缩效果。</div>
@@ -449,6 +463,18 @@
         </div>
 
       </div>
+    </div>
+  </div>
+
+  <div id="infoScreen" aria-hidden="true">
+    <div class="set-frame">
+      <div class="set-bg"></div>
+      <div class="set-veil"></div>
+      <div class="set-top">
+        <button class="set-back" id="infoBack" type="button" title="返回" aria-label="返回">←</button>
+        <span class="set-title" id="infoTitle"></span>
+      </div>
+      <div class="set-scroll" id="infoBody"></div>
     </div>
   </div>
 
@@ -491,6 +517,9 @@ node server.mjs</pre>
 /* 正式公开提示词与角色定义都在 prompts/prompts.public.mjs —— 本文件只负责编排，不含 prompt 字面量。
    想换角色/换题材：改那一个文件即可，本文件一行不用动。 */
 import PROMPTS from './prompts/prompts.public.mjs';
+import RUNTIME from './src/runtime-config.mjs';
+import SHOWCASE from './src/showcase-data.mjs';
+const IS_SHOWCASE = RUNTIME.mode === 'showcase';
 window.__booted = true;   // 告诉上面的看门狗：模块加载成功，不用弹提示
 
 (function(){
@@ -621,7 +650,7 @@ const Store = (() => {
   };
 })();
 
-/* ---------- 角色定义（数据来自 prompts/prompts.mjs）----------
+/* ---------- 角色定义（数据来自 prompts/prompts.public.mjs）----------
    react   = 补刀优先级，越高越爱接话（第二轮候选排序用）
    aliases = @点名检测的别名表，一个极简的意图识别层
    persona/note = 提示词内容；ui/meta = 展示用元数据
@@ -648,6 +677,33 @@ const counters = { total:0, turn:0, turns:0, chars:0 };
 const $ = s=>document.querySelector(s);
 const chatEl=$('#chat'), inputEl=$('#input');
 
+function applyShowcaseMode(){
+  messages=SHOWCASE.messages.map(message=>({...message}));
+  settings={...settings,timerOn:false,debug:false};
+  document.documentElement.dataset.runtime='showcase';
+  const announcement=$('.xann-text');
+  if(announcement) announcement.textContent=SHOWCASE.announcement;
+  inputEl.value='';
+  inputEl.disabled = true;
+  inputEl.placeholder='公开展示模式 · 对话输入仅在本地后端启用';
+  $('#sendBtn').disabled=true;
+  $('#sendBtn').title='公开展示模式不发送消息';
+  for(const id of ['modelSel','effortSel']){
+    const control=$('#'+id);
+    if(control){
+      control.disabled=true;
+      control.title='仅本地后端模式生效';
+    }
+  }
+  for(const id of ['togCombo','togTimer','togDebug']){
+    const control=$('#'+id);
+    if(control){
+      control.setAttribute('aria-disabled','true');
+      control.classList.add('is-disabled');
+    }
+  }
+}
+
 /* ============================================================
    AI 调用：改走本机后端 /v1/messages（claude -p，复用订阅额度）
    —— 原版用的是 artifact 专属的 window.claude.complete()，手机上跑不了；
@@ -656,7 +712,7 @@ const chatEl=$('#chat'), inputEl=$('#input');
    每次调用计数，服务额度计量。
    ============================================================ */
 const GC_MODEL = 'sonnet';   // 群聊用的模型：sonnet 质量好又省额度；想更强改成 'opus'
-/* 引擎护栏：跨角色、跨模式恒定的 system 段（内容见 prompts/prompts.mjs）。
+/* 引擎护栏：跨角色、跨模式恒定的 system 段（内容见 prompts/prompts.public.mjs）。
    放在 system 而非 user，是为了让「规则」与「角色数据」分层——加角色不动 system，
    且恒定前缀天然适合日后接官方 API 时作为 prompt cache 的缓存前缀。 */
 const RP_SYSTEM = PROMPTS.system;
@@ -712,8 +768,8 @@ function recentPublicLog(msgs){
   return slice.map(m=>`${nameOf(m.who)}：${m.text}`).join('\n');
 }
 
-/* 极简模板替换：把 {{key}} 换成 vars[key]（模板文本在 prompts/prompts.mjs） */
-function fill(tpl, vars){ return String(tpl).replace(/{{(w+)}}/g, (m,k)=> (k in vars) ? vars[k] : m); }
+/* 极简模板替换：把 {{key}} 换成 vars[key]（模板文本在 prompts/prompts.public.mjs） */
+function fill(tpl, vars){ return String(tpl).replace(/{{(\w+)}}/g, (_,key)=>vars[key]??''); }
 
 function buildPrompt(char, {mode, freshLines, mentioned, ctxMsgs}){
   // mode: 'reply'(玩家发言后第一轮) | 'auto'(主动冒泡) | 'followup'(补刀)
@@ -930,10 +986,101 @@ function togglePendant(open){
   const p=$('#pendant'); if(!p) return;
   p.classList.toggle('open', open!==undefined ? open : !p.classList.contains('open'));
 }
+function openInfoScreen(title, render){
+  $('#infoTitle').textContent=title;
+  const body=$('#infoBody');
+  body.innerHTML='';
+  render(body);
+  $('#infoScreen').classList.add('open');
+  $('#infoScreen').setAttribute('aria-hidden','false');
+}
+function closeInfoScreen(){
+  $('#infoScreen').classList.remove('open');
+  $('#infoScreen').setAttribute('aria-hidden','true');
+}
+function renderMemberDirectory(container){
+  for(const character of CHARACTERS){
+    const card=document.createElement('article');
+    card.className='info-card';
+    const title=document.createElement('h2');
+    title.textContent=character.name;
+    const detail=document.createElement('p');
+    detail.textContent=character.note;
+    card.append(title,detail);
+    container.appendChild(card);
+  }
+}
+function renderEvents(container){
+  for(const event of SHOWCASE.events){
+    const card=document.createElement('article');
+    card.className='info-card';
+    const title=document.createElement('h2');
+    title.textContent=event.title;
+    const detail=document.createElement('p');
+    detail.textContent=event.detail;
+    card.append(title,detail);
+    container.appendChild(card);
+  }
+}
+function openSearch(){
+  openInfoScreen('灵讯搜索',container=>{
+    const input=document.createElement('input');
+    input.type='search';
+    input.className='info-search';
+    input.placeholder='搜索占位消息或成员';
+    input.setAttribute('aria-label','搜索占位消息或成员');
+    const results=document.createElement('div');
+    const render=()=>{
+      const query=input.value.trim().toLowerCase();
+      results.innerHTML='';
+      const rows=[
+        ...messages.map(message=>({
+          title:message.who==='sys'?'公开说明':uiOf(message.who).name,
+          detail:message.text,
+        })),
+        ...CHARACTERS.map(character=>({
+          title:character.name,
+          detail:character.note,
+        })),
+      ].filter(row=>
+        !query||
+        row.title.toLowerCase().includes(query)||
+        row.detail.toLowerCase().includes(query)
+      );
+      for(const row of rows){
+        const card=document.createElement('article');
+        card.className='info-card';
+        const title=document.createElement('h2');
+        title.textContent=row.title;
+        const detail=document.createElement('p');
+        detail.textContent=row.detail;
+        card.append(title,detail);
+        results.appendChild(card);
+      }
+      if(rows.length===0){
+        const empty=document.createElement('p');
+        empty.textContent='没有匹配结果';
+        results.appendChild(empty);
+      }
+    };
+    input.addEventListener('input',render);
+    container.append(input,results);
+    render();
+    requestAnimationFrame(()=>input.focus());
+  });
+}
 function pendantAct(act){
   togglePendant(false);
-  if(act==='ann'){ const gp=$('#grpPanel'); if(gp) gp.classList.add('open'); }   // 公告 → 展开群资料面板
-  else { const names={members:'成员名册', events:'群事件', settings:'群设置（小师妹视角）'}; toast('剧本内「'+(names[act]||act)+'」页稍后做～'); }
+  if(act==='ann'){
+    const gp=$('#grpPanel');
+    if(gp) gp.classList.add('open');
+  }else if(act==='members'){
+    openInfoScreen('成员名册',renderMemberDirectory);
+  }else if(act==='events'){
+    openInfoScreen('群事件',renderEvents);
+  }else if(act==='settings'){
+    openSettings();
+  }
 }
 
 /* ============================================================
@@ -986,7 +1133,7 @@ function renderMessage(m){
   const u=uiOf(m.who); const {row, col, nl}=buildRow(u, m.who==='player');
   row.dataset.mid=m.id;
   const tm=document.createElement('span'); tm.className='xtime'; tm.textContent=m.time||''; nl.appendChild(tm);
-  addRetryBtn(nl, m.id);
+  if(!IS_SHOWCASE) addRetryBtn(nl, m.id);
   const bb=document.createElement('div'); bb.className='xbubble'; bb.style.background=inkBubbleBg(u.rgb); bb.style.color=u.txt; bb.innerHTML=formatText(m.text);
   col.appendChild(bb); chatEl.appendChild(row);
 }
@@ -1033,7 +1180,11 @@ function logDebug(char, prompt){
 function uid(){ return Math.random().toString(36).slice(2,9); }
 function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
 function scrollDown(){ chatEl.scrollTop=chatEl.scrollHeight; }
-function setControls(on){ $('#sendBtn').disabled=!on; const a=$('#autoBtn'); if(a) a.disabled=!on; }
+function setControls(on){
+  $('#sendBtn').disabled=IS_SHOWCASE||!on;
+  const a=$('#autoBtn');
+  if(a) a.disabled=IS_SHOWCASE||!on;
+}
 function autosize(){
   inputEl.style.height='auto';
   const sh=inputEl.scrollHeight;
@@ -1116,16 +1267,17 @@ function updateTimerLabel(){
 
 /* ---------- 持久化 ---------- */
 async function persist(){
-  await Store.set('xz_groupchat_v1', JSON.stringify({messages, notes, settings, counters}));
+  const value=IS_SHOWCASE?{notes}:{messages,notes,settings,counters};
+  await Store.set('xz_groupchat_v1',JSON.stringify(value));
 }
 async function restore(){
   try{
     const raw=await Store.get('xz_groupchat_v1');
     if(raw){ const d=JSON.parse(raw);
-      if(d.messages) messages=d.messages.filter(m=>m && m.who!=='sys');  // 丢掉历史里的系统行/报错
+      if(!IS_SHOWCASE && d.messages) messages=d.messages.filter(m=>m && m.who!=='sys');  // 丢掉历史里的系统行/报错
       if(d.notes) notes={...notes,...d.notes};
-      if(d.settings) settings={...DEFAULTS,...d.settings};
-      if(d.counters) Object.assign(counters,d.counters);
+      if(!IS_SHOWCASE && d.settings) settings={...DEFAULTS,...d.settings};
+      if(!IS_SHOWCASE && d.counters) Object.assign(counters,d.counters);
     }
   }catch(e){}
 }
@@ -1143,11 +1295,16 @@ function resetSession(){
   window.addEventListener('error', e=>{ try{ toast('脚本出错：'+(e.message||(e.error&&e.error.message)||e)); }catch(_){} });
   window.addEventListener('unhandledrejection', e=>{ try{ toast('异步出错：'+((e.reason&&e.reason.message)||e.reason)); }catch(_){} });
   await restore();
-  renderAll(); renderMeter(); updateTimerLabel(); applyTimer();
+  if(IS_SHOWCASE) applyShowcaseMode();
+  renderAll(); renderMeter(); updateTimerLabel();
+  if(!IS_SHOWCASE) applyTimer();
 
-  $('#sendBtn').addEventListener('click', handleSend);
+  if(!IS_SHOWCASE){
+    $('#sendBtn').addEventListener('click',handleSend);
+  }
   $('#gearBtn').addEventListener('click', openSettings);
-  $('#searchBtn').addEventListener('click', ()=> toast('「灵讯搜索」页稍后实现～'));
+  $('#searchBtn').addEventListener('click',openSearch);
+  $('#infoBack').addEventListener('click',closeInfoScreen);
   // 群资料面板：桌面=悬停展开/移出收起、点标题固定；手机=下拉展开/上滑收起（移植自 灵讯群 设计的 DCLogic）
   (function(){
     const group=document.querySelector('.xgroup'), panel=$('#grpPanel'), title=$('#grpTitle');
@@ -1169,14 +1326,16 @@ function resetSession(){
   })();
   $('#setBack').addEventListener('click', closeSettings);
   $('#setSave').addEventListener('click', saveSettings);
-  document.querySelectorAll('.stepper b[data-step]').forEach(b=>{
-    b.addEventListener('click', ()=>doStep(b.dataset.step, +b.dataset.d));
-  });
-  bindToggle('#togCombo','followup');
-  bindToggle('#togTimer','timerOn');
-  bindToggle('#togDebug','debug');
-  $('#modelSel').addEventListener('change', e=>{ settings.model=e.target.value; persist(); });
-  $('#effortSel').addEventListener('change', e=>{ settings.effort=e.target.value; persist(); });
+  if(!IS_SHOWCASE){
+    document.querySelectorAll('.stepper b[data-step]').forEach(b=>{
+      b.addEventListener('click',()=>doStep(b.dataset.step,+b.dataset.d));
+    });
+    bindToggle('#togCombo','followup');
+    bindToggle('#togTimer','timerOn');
+    bindToggle('#togDebug','debug');
+    $('#modelSel').addEventListener('change',e=>{ settings.model=e.target.value; persist(); });
+    $('#effortSel').addEventListener('change',e=>{ settings.effort=e.target.value; persist(); });
+  }
   // 吊坠呼出/收回：右边缘左滑或左拖呼出，吊坠上右滑或右拖收回（无可见抓手）
   (function(){
     const pendant=$('#pendant'), frame=document.querySelector('.appframe');
@@ -1198,19 +1357,20 @@ function resetSession(){
       window.addEventListener('mousemove',mv); window.addEventListener('mouseup',up); });
   })();
   document.querySelectorAll('.pd-hot').forEach(a=> a.addEventListener('click', ()=>pendantAct(a.dataset.act)));
-  inputEl.addEventListener('touchstart', focusInputNoScroll, {passive:false});
-  inputEl.addEventListener('pointerdown', focusInputNoScroll);
-  inputEl.addEventListener('input', autosize);
-  inputEl.addEventListener('input', onMentionInput);
-  inputEl.addEventListener('keydown', e=>{ if(e.key==='Escape') closeMentionPop(); });
-  inputEl.addEventListener('blur', ()=> setTimeout(closeMentionPop, 160));
-  autosize();
-  inputEl.addEventListener('keydown', e=>{
-    if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); handleSend(); }
-  });
+  if(!IS_SHOWCASE){
+    inputEl.addEventListener('touchstart', focusInputNoScroll, {passive:false});
+    inputEl.addEventListener('pointerdown', focusInputNoScroll);
+    inputEl.addEventListener('input', autosize);
+    inputEl.addEventListener('input', onMentionInput);
+    inputEl.addEventListener('keydown', e=>{ if(e.key==='Escape') closeMentionPop(); });
+    inputEl.addEventListener('blur', ()=> setTimeout(closeMentionPop, 160));
+    autosize();
+    inputEl.addEventListener('keydown', e=>{
+      if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); handleSend(); }
+    });
 
-  // iOS keyboard model: keep the page fixed; only float the composer above the keyboard.
-  (function(){
+    // iOS keyboard model: keep the page fixed; only float the composer above the keyboard.
+    (function(){
     const root = document.documentElement;
     const vv = window.visualViewport;
     const reset = ()=>{
@@ -1255,7 +1415,8 @@ function resetSession(){
     document.addEventListener('visibilitychange', ()=>{
       if(document.visibilityState === 'visible') applyVV();
     });
-  })();
+    })();
+  }
 
   // No startup autofocus: iOS should open the keyboard only after the user taps the composer.
 })();
