@@ -29,7 +29,7 @@
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html{background:var(--status-bg)}
-  html,body{margin:0;height:100%;width:100%;overflow:hidden}
+  html,body{margin:0;height:100%;width:100%;overflow:hidden;overscroll-behavior:none}
   body{
     font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
     background:
@@ -106,10 +106,10 @@
   .hint{font-size:11.5px;color:var(--muted);margin-left:auto}
 
   /* —— 水墨「高级设置」全屏页 —— */
-  #settingsScreen{position:fixed;inset:0;z-index:50;display:flex;justify-content:center;background:var(--status-bg);
+  #settingsScreen,#basicSetScreen,#searchScreen{position:absolute;inset:0;z-index:50;display:flex;justify-content:center;background:var(--status-bg);
     transform:translateX(100%);visibility:hidden;transition:transform .3s cubic-bezier(.33,1,.68,1),visibility 0s .3s}
-  #settingsScreen.open{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.33,1,.68,1),visibility 0s 0s}
-  #settingsScreen::before{content:'';position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 32px);z-index:3;pointer-events:none;
+  #settingsScreen.open,#basicSetScreen.open,#searchScreen.open{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.33,1,.68,1),visibility 0s 0s}
+  #settingsScreen::before,#basicSetScreen::before,#searchScreen::before{content:'';position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 32px);z-index:3;pointer-events:none;
     background:linear-gradient(180deg,var(--status-bg) 0%,var(--status-bg) calc(env(safe-area-inset-top) + 8px),rgba(233,223,214,.24) calc(env(safe-area-inset-top) + 18px),rgba(233,223,214,0) 100%)}
   .set-frame{position:relative;width:100%;max-width:440px;height:100%;display:flex;flex-direction:column;overflow:hidden;
     background:var(--status-bg);box-shadow:0 0 50px rgba(0,0,0,.45);
@@ -161,8 +161,125 @@
   details summary{cursor:pointer;font-size:12.5px;color:var(--jade);font-weight:700}
   pre.dbg{white-space:pre-wrap;font-size:11px;background:#1d2228;color:#cfe0d6;padding:9px;border-radius:8px;max-height:240px;overflow:auto;line-height:1.45}
 
+  /* —— 「设置」页（表情/备注/头像/背景）—— */
+  .bs-hint{font-size:11px;color:#a59c8b;letter-spacing:1px;white-space:nowrap}
+  /* 一 · 表情包库（占位）*/
+  .bs-stk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
+  .bs-stk{position:relative;aspect-ratio:1;border:1px solid rgba(70,62,48,.22);border-radius:11px;background:repeating-linear-gradient(45deg,rgba(70,62,48,.055) 0 7px,rgba(252,249,243,.2) 7px 14px),rgba(252,249,243,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;overflow:hidden;user-select:none}
+  .bs-stk .rune{width:23px;height:23px;border-radius:50%;border:1px dashed rgba(70,62,48,.32);display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-size:13px;color:#9a917f}
+  .bs-stk .lb{font-family:ui-monospace,Menlo,monospace;font-size:9px;color:#7a7263;letter-spacing:.2px;text-align:center;line-height:1.25;padding:0 3px}
+  .bs-stk-add{aspect-ratio:1;border:1.4px dashed rgba(70,62,48,.36);border-radius:11px;background:rgba(252,249,243,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;color:#7a7263;transition:transform .12s}
+  .bs-stk-add:active{transform:scale(.96)}
+  .bs-stk-add .plus{font-size:23px;line-height:1;margin-top:-2px}
+  .bs-stk-add .t{font-size:11px;letter-spacing:1px}
+  .bs-note{font-family:ui-monospace,Menlo,monospace;font-size:9.5px;color:#a59c8b;margin-top:10px;letter-spacing:.2px}
+  /* 二 · 道友备注 */
+  .bs-rm{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid rgba(70,62,48,.1)}
+  .bs-rm-av{flex:0 0 42px;width:42px;height:42px;position:relative;border-radius:50%;border:1px solid rgba(70,62,48,.3);display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-size:24px;box-shadow:0 1px 2px rgba(40,30,15,.1);overflow:hidden}
+  .bs-rm-av>i{position:absolute;inset:0;background-size:cover}
+  .bs-rm-name{flex:0 0 72px;font-size:14px;font-weight:600;color:#3a352d;white-space:nowrap}
+  .bs-rm-field{flex:1;min-width:0;display:flex;align-items:center;gap:7px;border-bottom:1px solid rgba(70,62,48,.24);padding-bottom:4px}
+  .bs-rm-field input{flex:1;min-width:0;border:none;outline:none;background:transparent;font-size:15px;color:#2b2924;font-family:var(--disp);letter-spacing:1px;padding:0}
+  .bs-rm-field input::placeholder{color:#a59c8b;font-family:'Noto Serif SC',serif;letter-spacing:0}
+  /* 三 · 道友头像 */
+  .bs-av-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+  .bs-av{display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;transition:transform .12s}
+  .bs-av:active{transform:scale(.95)}
+  .bs-av-box{position:relative;width:100%;aspect-ratio:1}
+  .bs-av-pic{position:absolute;inset:0;border-radius:50%;overflow:hidden;border:1px solid rgba(70,62,48,.3);box-shadow:0 1px 3px rgba(40,30,15,.14);display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-size:25px}
+  .bs-av-pic>i{position:absolute;inset:0;background-size:cover}
+  .bs-av-cam{position:absolute;right:-3px;bottom:-3px;width:19px;height:19px;border-radius:50%;background:#9a3b2c;border:1.5px solid #f6f1e6;display:flex;align-items:center;justify-content:center;z-index:2}
+  .bs-av-nm{font-size:10.5px;color:#6b655a;white-space:nowrap;letter-spacing:.3px}
+  /* 四 · 山水背景 */
+  .bs-bg-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .bs-bg{cursor:pointer;display:flex;flex-direction:column;gap:9px;transition:transform .12s}
+  .bs-bg:active{transform:scale(.98)}
+  .bs-bg-th{position:relative;aspect-ratio:3/4;border-radius:10px;overflow:hidden;background-size:cover;background-position:top center;box-shadow:0 2px 9px rgba(40,30,15,.18)}
+  .bs-bg-th::after{content:'';position:absolute;inset:0;border-radius:10px;border:1px solid rgba(70,62,48,.22)}
+  .bs-bg.on .bs-bg-th{box-shadow:0 2px 9px rgba(40,30,15,.18),inset 0 0 0 2.5px #9a3b2c}
+  .bs-bg-check{position:absolute;top:8px;right:8px;width:27px;height:27px;border-radius:6px;background:#9a3b2c;display:none;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(40,30,15,.32);z-index:2}
+  .bs-bg.on .bs-bg-check{display:flex}
+  .bs-bg-cap{display:flex;flex-direction:column;gap:1px;align-items:center}
+  .bs-bg-lb{font-family:var(--disp);font-size:16px;color:#2b2924;letter-spacing:2px}
+  .bs-bg-sub{font-size:11px;color:#8a8273;letter-spacing:1px}
+  /* 头像裁切覆盖层 */
+  #cropScreen{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;background:linear-gradient(180deg,#1d1b15,#2c2822)}
+  #cropScreen.open{display:flex}
+  .crop-bg{position:absolute;inset:0;background:url(assets/bg/landscape-1.png) center/cover;opacity:.1;pointer-events:none}
+  .crop-top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:calc(18px + env(safe-area-inset-top)) 18px 8px}
+  .crop-top .t{font-family:var(--disp);font-size:21px;letter-spacing:3px;color:#f4ecdc}
+  .crop-top .a{font-size:14px;letter-spacing:2px;cursor:pointer}
+  .crop-sub{position:relative;z-index:2;text-align:center;font-size:11px;color:#9a9080;letter-spacing:1px;margin-bottom:8px}
+  .crop-stage{position:relative;z-index:2;flex:1;display:flex;align-items:center;justify-content:center}
+  .crop-box{position:relative;width:300px;height:300px;max-width:82vw;max-height:82vw;touch-action:none;cursor:grab;overflow:hidden;border-radius:14px}
+  .crop-img{position:absolute;inset:0;background-size:cover;pointer-events:none}
+  .crop-mask{position:absolute;inset:0;box-shadow:0 0 0 600px rgba(20,18,14,.64);border-radius:50%;pointer-events:none}
+  .crop-ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(244,236,220,.85);pointer-events:none}
+  .crop-grid{position:absolute;inset:0;border-radius:50%;overflow:hidden;pointer-events:none}
+  .crop-grid b{position:absolute;background:rgba(244,236,220,.22)}
+  .crop-zoom{position:relative;z-index:2;display:flex;align-items:center;gap:14px;padding:16px 30px 6px;color:#cdbfa6}
+  .crop-zoom input{flex:1;accent-color:#c9a86a;height:2px}
+  .crop-zoom .z{font-family:var(--disp)}
+  .crop-do{position:relative;z-index:2;padding:8px 28px calc(28px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+  .crop-do>div{padding:12px 46px;border-radius:26px;background:linear-gradient(180deg,#caa86a,#a9802f);color:#1c1a15;font-family:var(--disp);font-size:18px;letter-spacing:5px;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.42);transition:transform .12s}
+  .crop-do>div:active{transform:translateY(1px)}
+  /* 头像图片渲染（聊天气泡行 / @列表）*/
+  .xav.hasimg,.mention-item .mav.hasimg{position:relative;overflow:hidden}
+  .xav.hasimg>i,.mention-item .mav.hasimg>i{position:absolute;inset:0;background-size:cover}
+
+  /* —— 「灵讯搜索」页 —— */
+  .sc-frame{position:relative;width:100%;max-width:440px;height:100%;display:flex;flex-direction:column;overflow:hidden;background:var(--status-bg);box-shadow:0 0 50px rgba(0,0,0,.45);--disp:'Noto Serif SC','Songti SC','STSong','PingFang SC',serif}
+  .sc-bg{position:fixed;left:50%;right:auto;top:auto;bottom:0;width:100%;max-width:440px;height:100vh;height:100svh;z-index:0;transform:translateX(-50%);pointer-events:none;background:var(--bg-img) center bottom/100% auto no-repeat;opacity:.42;filter:blur(1.5px)}
+  .sc-veil{position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(250,246,238,.35),rgba(250,246,238,.72) 26%,rgba(250,246,238,.82) 60%,rgba(250,246,238,.6))}
+  .sc-top{position:relative;z-index:5;display:flex;align-items:center;gap:11px;padding:calc(16px + env(safe-area-inset-top)) 16px 12px}
+  .sc-back{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:34px;height:34px;margin-left:-5px;cursor:pointer;transition:transform .15s,opacity .15s}
+  .sc-back:hover{opacity:.62}.sc-back:active{transform:scale(.88)}
+  .sc-field{position:relative;flex:1;min-width:0;height:46px;border-radius:23px;background:rgba(255,255,255,.5);backdrop-filter:blur(16px) saturate(1.25);-webkit-backdrop-filter:blur(16px) saturate(1.25);border:1px solid rgba(70,62,48,.26);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 4px 16px rgba(60,55,45,.1);display:flex;align-items:center;gap:9px;padding:0 16px 0 17px;cursor:text;transition:border-color .25s,box-shadow .25s}
+  .sc-field:focus-within{border-color:rgba(70,62,48,.45)}
+  .sc-field input{flex:1;min-width:0;border:none;background:transparent;outline:none;font-family:'Noto Serif SC',serif;font-size:15px;color:#2b2924;letter-spacing:.5px;padding:0}
+  .sc-clear{flex:0 0 auto;width:18px;height:18px;border-radius:50%;background:rgba(70,62,48,.18);display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .sc-cancel{flex:0 0 auto;cursor:pointer;font-size:14.5px;color:#6b655a;letter-spacing:1px;user-select:none}
+  .sc-cancel:active{opacity:.6}
+  .sc-body{position:relative;z-index:2;flex:1;min-height:0;overflow-y:auto;padding:6px 18px 24px}
+  .sc-sec{display:flex;align-items:center;justify-content:space-between;margin:14px 0 13px}
+  .sc-sec-t{position:relative;display:inline-block;font-family:'Ma Shan Zheng','Noto Serif SC',serif;font-size:19px;color:#2b2924;letter-spacing:2px}
+  .sc-sec-t::after{content:'';position:absolute;left:-3px;right:-6px;bottom:-7px;height:9px;background:url(assets/brush/underline-ink.png) left center/100% 100% no-repeat;opacity:.7}
+  .sc-clearhist{font-size:12.5px;color:#a59c8b;letter-spacing:.5px;cursor:pointer}
+  .sc-clearhist:active{opacity:.6}
+  .sc-chips{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:26px}
+  .sc-chip{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:18px;background:rgba(252,249,243,.66);border:1px solid rgba(70,62,48,.2);box-shadow:0 1px 2px rgba(40,30,15,.06);cursor:pointer;font-size:13.5px;color:#4a443a;letter-spacing:.5px;white-space:nowrap;transition:transform .12s}
+  .sc-chip:active{transform:scale(.96)}
+  .sc-hint{text-align:center;color:#a59c8b;font-size:13.5px;letter-spacing:.5px;padding-top:60px;line-height:1.95}
+  .sc-cats{display:flex;gap:8px;padding:12px 0 6px;border-bottom:1px solid rgba(70,62,48,.12);margin-bottom:6px;overflow-x:auto;flex-wrap:nowrap}
+  .sc-cat{flex:0 0 auto;white-space:nowrap;padding:5px 13px;border-radius:15px;font-size:13px;letter-spacing:1px;cursor:pointer;border:1px solid rgba(70,62,48,.18);background:rgba(252,249,243,.5);color:#7a7263}
+  .sc-cat.on{border-color:rgba(95,110,85,.5);background:rgba(95,110,85,.16);color:#3a4a2c}
+  .sc-count{font-size:12.5px;color:#8a8273;letter-spacing:.5px;padding:6px 2px 4px}
+  .sc-count b{color:#b13a27;font-weight:600}
+  .sc-card{display:flex;gap:11px;padding:13px 4px;border-bottom:1px solid rgba(70,62,48,.1);cursor:pointer;animation:scFadeUp .3s both}
+  .sc-card:active{background:rgba(70,62,48,.04)}
+  .sc-card-av{flex:0 0 38px;width:38px;height:38px;position:relative;border-radius:50%;border:1px solid rgba(70,62,48,.3);display:flex;align-items:center;justify-content:center;font-family:'Ma Shan Zheng',serif;font-size:21px;box-shadow:0 1px 2px rgba(40,30,15,.12);overflow:hidden}
+  .sc-card-av>i{position:absolute;inset:0;background-size:cover}
+  .sc-card-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+  .sc-card-head{display:flex;align-items:center;gap:7px}
+  .sc-card-who{font-size:13.5px;font-weight:600;color:#3a352d;white-space:nowrap}
+  .sc-card-role{font-size:10px;border-radius:4px;padding:0 5px;white-space:nowrap}
+  .sc-card-time{font-size:11px;color:#a59c8b;white-space:nowrap;margin-left:auto}
+  .sc-card-text{font-size:13.5px;color:#4a443a;line-height:1.6;letter-spacing:.2px;word-break:break-word}
+  .sc-hl{color:#b13a27;font-weight:600;background:rgba(150,168,118,.3);border-radius:3px;padding:0 2px}
+  .sc-empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:64px}
+  .sc-empty-enso{position:relative;width:128px;height:128px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+  .sc-empty-enso::before{content:'';position:absolute;inset:0;background:url(assets/brush/enso-clean.png) center/100% 100% no-repeat;opacity:.8;animation:scEnso .55s both}
+  .sc-empty-enso span{position:relative;font-family:'Ma Shan Zheng',serif;font-size:30px;color:#9a9282;letter-spacing:2px;transform:translate(-7px,-9px)}
+  .sc-empty-t{font-size:15.5px;color:#4a443a;letter-spacing:.5px;margin-top:6px;line-height:1.7;max-width:280px}
+  .sc-empty-t b{color:#b13a27;font-weight:600}
+  @keyframes scFadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes scEnso{from{transform:scale(.85) rotate(-7deg)}to{transform:scale(1) rotate(0)}}
+  .xbubble.sc-flash{animation:scFlash 1.5s ease}
+  @keyframes scFlash{0%,100%{box-shadow:0 1px 2px rgba(40,30,15,0)}18%{box-shadow:0 0 0 2.5px rgba(154,59,44,.55)}}
+
   /* ===================== 水墨主聊天皮肤（按 灵讯群.dc.html）===================== */
-  body{background:var(--status-bg);overflow:hidden;overscroll-behavior:none;color:var(--ink)}
+  /* overflow:clip（非 hidden）——hidden 仍保留可滚动区域，iOS 会橡皮筋拖到屏外的 absolute 覆盖层；clip 彻底不产生滚动容器，锁死横向位移与露白。body 为 position:relative 以裁剪 absolute 覆盖层 */
+  body{background:var(--status-bg);overflow:clip;overscroll-behavior:none;color:var(--ink);position:relative}
   /* 兜底背景层：铺满整个物理屏（含底部 home 横条区），盖住 100lvh 够不到的那条缝，键盘收起时不再露白 */
   .appframe{position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;width:100%;max-width:440px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;
     background:var(--status-bg);box-shadow:0 0 50px rgba(0,0,0,.45);
@@ -306,7 +423,6 @@
   .info-card+.info-card{margin-top:12px}
   .info-card h2{margin:0 0 8px;font-size:17px}
   .info-card p{margin:0;line-height:1.7}
-  .info-search{width:100%;margin-bottom:16px;padding:11px 14px;border:1px solid rgba(70,62,48,.28);border-radius:999px;background:rgba(255,253,247,.72);font:inherit}
   [data-runtime="showcase"] .conversation-settings{opacity:.5;pointer-events:none}
   [data-runtime="showcase"] .is-disabled{opacity:.45;pointer-events:none}
   [data-runtime="showcase"] .xinput:disabled{color:#7a7263;-webkit-text-fill-color:#7a7263;opacity:1}
@@ -463,6 +579,99 @@
         </div>
 
       </div>
+    </div>
+  </div>
+
+  <!-- 水墨「设置」全屏页（挂坠栏·设置：表情/备注/头像/背景）-->
+  <div id="basicSetScreen">
+    <div class="set-frame">
+      <div class="set-bg"></div>
+      <div class="set-veil"></div>
+      <div class="set-top">
+        <div class="set-back" id="bsBack" title="返回">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2b2924" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="6" y2="12"></line><polyline points="11 7 6 12 11 17"></polyline></svg>
+        </div>
+        <span class="set-title">设置</span>
+      </div>
+      <div class="set-scroll">
+
+        <!-- 一 · 灵符 · 表情包 -->
+        <div>
+          <div class="set-sec-h"><div class="set-enso"><span>一</span></div><span class="set-sec-t">灵符 · 表情包</span><div class="set-rule"></div><span class="bs-hint">长按拖至垃圾桶</span></div>
+          <div class="bs-stk-grid" id="bsStk"></div>
+          <div class="bs-note">// 条纹格为占位 —— 表情功能待做</div>
+        </div>
+
+        <!-- 二 · 道友 · 备注 -->
+        <div>
+          <div class="set-sec-h"><div class="set-enso"><span>二</span></div><span class="set-sec-t">道友 · 备注</span><div class="set-rule"></div><span class="bs-hint">题字以记</span></div>
+          <div id="bsRemarks"></div>
+        </div>
+
+        <!-- 三 · 道友 · 头像 -->
+        <div>
+          <div class="set-sec-h"><div class="set-enso"><span>三</span></div><span class="set-sec-t">道友 · 头像</span><div class="set-rule"></div><span class="bs-hint">轻点换像</span></div>
+          <div class="bs-av-grid" id="bsAvatars"></div>
+        </div>
+
+        <!-- 四 · 山水 · 背景 -->
+        <div>
+          <div class="set-sec-h"><div class="set-enso"><span>四</span></div><span class="set-sec-t">山水 · 背景</span><div class="set-rule"></div></div>
+          <div class="bs-bg-grid" id="bsBg"></div>
+        </div>
+
+        <!-- 收存 -->
+        <div class="set-save">
+          <div class="set-save-btn" id="bsSave"><span>保存</span></div>
+          <span class="set-saved" id="bsSaved" style="display:none"><span class="seal">✓</span>已收入袖中</span>
+          <div class="bs-note" id="bsMockNote" hidden>// mock 模式：备注 / 头像 / 背景只存在这台设备的浏览器里，不上传任何服务器</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- 头像裁切覆盖层 -->
+  <div id="cropScreen">
+    <div class="crop-bg"></div>
+    <div class="crop-top">
+      <span class="a" id="cropCancel" style="color:#cdbfa6">取消</span>
+      <span class="t">裁切头像</span>
+      <span class="a" id="cropOk" style="color:#e8c98a">确认</span>
+    </div>
+    <div class="crop-sub" id="cropSub">拖动取景，缩放定格</div>
+    <div class="crop-stage">
+      <div class="crop-box" id="cropBox">
+        <div class="crop-img" id="cropImg"></div>
+        <div class="crop-mask"></div>
+        <div class="crop-ring"></div>
+        <div class="crop-grid"><b style="left:33.33%;top:0;bottom:0;width:1px"></b><b style="left:66.66%;top:0;bottom:0;width:1px"></b><b style="top:33.33%;left:0;right:0;height:1px"></b><b style="top:66.66%;left:0;right:0;height:1px"></b></div>
+      </div>
+    </div>
+    <div class="crop-zoom"><span class="z" style="font-size:15px">小</span><input type="range" min="1" max="2.6" step="0.01" value="1" id="cropZoom"><span class="z" style="font-size:22px">大</span></div>
+    <div class="crop-do"><div id="cropDo">定 格</div></div>
+  </div>
+  <input type="file" id="avFile" accept="image/*" style="display:none">
+
+  <!-- 水墨「灵讯搜索」全屏页（顶栏·搜索）-->
+  <div id="searchScreen">
+    <div class="sc-frame">
+      <div class="sc-bg"></div>
+      <div class="sc-veil"></div>
+      <div class="sc-top">
+        <div class="sc-back" id="scBack" title="返回">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2b2924" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="6" y2="12"></line><polyline points="11 7 6 12 11 17"></polyline></svg>
+        </div>
+        <div class="sc-field" id="scField">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6b655a" stroke-width="1.7" stroke-linecap="round" style="flex:0 0 auto"><circle cx="10.5" cy="10.5" r="6"></circle><line x1="15" y1="15" x2="20" y2="20"></line></svg>
+          <input id="scInput" type="text" placeholder="搜寻灵讯…" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <div class="sc-clear" id="scClear" style="display:none">
+            <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#fbf8f1" stroke-width="2.6" stroke-linecap="round"><line x1="5" y1="5" x2="19" y2="19"></line><line x1="19" y1="5" x2="5" y2="19"></line></svg>
+          </div>
+        </div>
+        <div class="sc-cancel" id="scCancel">取消</div>
+      </div>
+      <div class="sc-body" id="scBody"></div>
     </div>
   </div>
 
@@ -662,7 +871,8 @@ const byId = Object.fromEntries(CHARACTERS.map(c=>[c.id,c]));
 const PLAYER_BRIEF = PROMPTS.playerBrief;
 
 /* ---------- 设置默认值 ---------- */
-const DEFAULTS = { windowSize:20, followup:true, maxFollow:3, timerOn:false, intervalMin:60, debug:false, model:'sonnet', effort:'medium' };
+const DEFAULTS = { windowSize:20, followup:true, maxFollow:3, timerOn:false, intervalMin:60, debug:false, model:'sonnet', effort:'medium',
+                   remarks:{}, avatars:{}, bg:'newBG1', searchHistory:[] };
 let settings = {...DEFAULTS};
 
 /* ---------- 状态 ---------- */
@@ -801,7 +1011,7 @@ function isPass(t){ return !t || /^\[?\s*PASS\s*\]?$/i.test(t.trim()); }
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
 function mentionedIn(text){
   const hit=new Set();
-  CHARACTERS.forEach(c=>{ if(c.aliases.some(a=>text.includes(a))) hit.add(c.id); });
+  CHARACTERS.forEach(c=>{ const rm=settings.remarks&&settings.remarks[c.id]; if(c.aliases.some(a=>text.includes(a)) || (rm&&text.includes(rm))) hit.add(c.id); });
   return hit;
 }
 function focusInputNoScroll(e){
@@ -815,7 +1025,7 @@ function focusInputNoScroll(e){
 function closeMentionPop(){ const p=$('#mentionPop'); if(p) p.classList.remove('open'); }
 function pickMention(c){
   const v=inputEl.value, pos=inputEl.selectionStart;
-  const before=v.slice(0,pos).replace(/@[^\s@]*$/, '@'+c.name+' ');
+  const before=v.slice(0,pos).replace(/@[^\s@]*$/, '@'+uiOf(c.id).name+' ');
   inputEl.value = before + v.slice(pos);
   closeMentionPop(); focusInputNoScroll();
   inputEl.setSelectionRange(before.length, before.length);
@@ -827,14 +1037,14 @@ function onMentionInput(){
   const m=before.match(/@([^\s@]*)$/);             // 光标前是「@后面跟非空白」才触发
   if(!m){ pop.classList.remove('open'); return; }
   const q=m[1];
-  const list=CHARACTERS.filter(c=> !q || c.name.includes(q) || c.aliases.some(a=>a.includes(q)));
+  const list=CHARACTERS.filter(c=>{ const rm=settings.remarks&&settings.remarks[c.id]; return !q || c.name.includes(q) || (rm&&rm.includes(q)) || c.aliases.some(a=>a.includes(q)); });
   pop.innerHTML='';
   if(!list.length){ pop.classList.remove('open'); return; }
   list.forEach(c=>{
     const u=uiOf(c.id);
     const it=document.createElement('div'); it.className='mention-item';
-    const av=document.createElement('div'); av.className='mav'; av.style.background=u.grad; av.style.color=u.gColor; av.textContent=u.glyph;
-    const nm=document.createElement('span'); nm.className='mname'; nm.textContent=c.name;
+    const av=document.createElement('div'); av.className='mav'; av.style.background=u.grad; av.style.color=u.gColor; paintAvatar(av, c.id, u);
+    const nm=document.createElement('span'); nm.className='mname'; nm.textContent=u.name;
     const tg=document.createElement('span'); tg.className='mtag'; tg.textContent=u.tag;
     it.appendChild(av); it.appendChild(nm); it.appendChild(tg);
     it.addEventListener('mousedown', e=>{ e.preventDefault(); pickMention(c); });  // mousedown 抢在 blur 前
@@ -855,7 +1065,7 @@ async function runRound(participants, mode, freshLines, mentioned){
   const spoke = [];
 
   for(const c of order){
-    const u=uiOf(c.id); const {row, col, nl}=buildRow(u, false);
+    const u=uiOf(c.id); const {row, col, nl}=buildRow(u, false, c.id);
     const bb=document.createElement('div'); bb.className='xbubble typing'; bb.style.background=inkBubbleBg(u.rgb); bb.innerHTML='<i></i><i></i><i></i>';
     col.appendChild(bb); chatEl.appendChild(row);
     scrollDown();
@@ -1022,53 +1232,6 @@ function renderEvents(container){
     container.appendChild(card);
   }
 }
-function openSearch(){
-  openInfoScreen('灵讯搜索',container=>{
-    const input=document.createElement('input');
-    input.type='search';
-    input.className='info-search';
-    input.placeholder='搜索占位消息或成员';
-    input.setAttribute('aria-label','搜索占位消息或成员');
-    const results=document.createElement('div');
-    const render=()=>{
-      const query=input.value.trim().toLowerCase();
-      results.innerHTML='';
-      const rows=[
-        ...messages.map(message=>({
-          title:message.who==='sys'?'公开说明':uiOf(message.who).name,
-          detail:message.text,
-        })),
-        ...CHARACTERS.map(character=>({
-          title:character.name,
-          detail:character.note,
-        })),
-      ].filter(row=>
-        !query||
-        row.title.toLowerCase().includes(query)||
-        row.detail.toLowerCase().includes(query)
-      );
-      for(const row of rows){
-        const card=document.createElement('article');
-        card.className='info-card';
-        const title=document.createElement('h2');
-        title.textContent=row.title;
-        const detail=document.createElement('p');
-        detail.textContent=row.detail;
-        card.append(title,detail);
-        results.appendChild(card);
-      }
-      if(rows.length===0){
-        const empty=document.createElement('p');
-        empty.textContent='没有匹配结果';
-        results.appendChild(empty);
-      }
-    };
-    input.addEventListener('input',render);
-    container.append(input,results);
-    render();
-    requestAnimationFrame(()=>input.focus());
-  });
-}
 function pendantAct(act){
   togglePendant(false);
   if(act==='ann'){
@@ -1079,7 +1242,7 @@ function pendantAct(act){
   }else if(act==='events'){
     openInfoScreen('群事件',renderEvents);
   }else if(act==='settings'){
-    openSettings();
+    openBasicSet();                                                             // 设置 → 表情/备注/头像/背景页
   }
 }
 
@@ -1092,7 +1255,22 @@ const CHAR_UI = Object.fromEntries([
   ...CHARACTERS.map(c=>[c.id, {...c.ui, glyph:c.glyph}]),
   ['player', PROMPTS.playerUI],
 ]);
-function uiOf(who){ return CHAR_UI[who==='player'?'player':who] || {name:'?',tag:'',tagColor:'#7a7263',tagBg:'rgba(120,110,90,.13)',tagBd:'rgba(70,62,48,.16)',glyph:'?',grad:'linear-gradient(160deg,#e7e1d4,#d3c8b2)',gColor:'#4a443a',rgb:'120,110,90',txt:'#3a352d'}; }
+function uiOf(who){ const id=who==='player'?'player':who; const base=CHAR_UI[id] || {name:'?',tag:'',tagColor:'#7a7263',tagBg:'rgba(120,110,90,.13)',tagBd:'rgba(70,62,48,.16)',glyph:'?',grad:'linear-gradient(160deg,#e7e1d4,#d3c8b2)',gColor:'#4a443a',rgb:'120,110,90',txt:'#3a352d'}; const rm=settings.remarks&&settings.remarks[id]; return rm?{...base,name:rm}:base; }
+/* 头像绘制：有自定义图则铺图（含裁切位移/缩放），否则回落到文字 glyph */
+function paintAvatar(av, who, u){
+  const id=who==='player'?'player':who;
+  const a=settings.avatars && settings.avatars[id];
+  if(a && a.src){
+    av.classList.add('hasimg'); av.textContent='';
+    let ic=av.querySelector('i'); if(!ic){ ic=document.createElement('i'); av.appendChild(ic); }
+    ic.style.backgroundImage='url('+a.src+')';
+    ic.style.backgroundPosition=(a.px==null?50:a.px)+'% '+(a.py==null?50:a.py)+'%';
+    ic.style.transform='scale('+(a.scale||1)+')';
+  } else {
+    av.classList.remove('hasimg'); const ic=av.querySelector('i'); if(ic) ic.remove();
+    av.textContent=(u&&u.glyph)||uiOf(who).glyph;
+  }
+}
 function inkBubbleBg(rgb){
   const g=(p,e,a)=>'radial-gradient('+p+',rgba('+rgb+','+a+') 0%,transparent '+e+')';
   return [g('58% 82% at 28% 38%','68%','.20'),g('46% 70% at 72% 64%','70%','.20'),g('40% 60% at 55% 30%','66%','.18'),g('92% 122% at 50% 55%','74%','.10'),
@@ -1117,9 +1295,9 @@ function addSys(text, isErr){
   chatEl.appendChild(makeSysGlass(text,isErr));
   scrollDown();
 }
-function buildRow(u, isMe){
+function buildRow(u, isMe, who){
   const row=document.createElement('div'); row.className='xrow'+(isMe?' me':'');
-  const av=document.createElement('div'); av.className='xav'; av.style.background=u.grad; av.style.color=u.gColor; av.textContent=u.glyph;
+  const av=document.createElement('div'); av.className='xav'; av.style.background=u.grad; av.style.color=u.gColor; paintAvatar(av, who, u);
   const col=document.createElement('div'); col.className='xcol';
   const nl=document.createElement('div'); nl.className='xnameline';
   const nm=document.createElement('span'); nm.className='xname'; nm.textContent=u.name;
@@ -1130,7 +1308,7 @@ function buildRow(u, isMe){
 }
 function renderMessage(m){
   if(m.who==='sys'){ const d=makeSysGlass(m.text,m.err); chatEl.appendChild(d); return; }
-  const u=uiOf(m.who); const {row, col, nl}=buildRow(u, m.who==='player');
+  const u=uiOf(m.who); const {row, col, nl}=buildRow(u, m.who==='player', m.who);
   row.dataset.mid=m.id;
   const tm=document.createElement('span'); tm.className='xtime'; tm.textContent=m.time||''; nl.appendChild(tm);
   if(!IS_SHOWCASE) addRetryBtn(nl, m.id);
@@ -1144,7 +1322,7 @@ function formatText(t){
             .replace(/\([^)]*\)/g, s=>`<span class="act">${s}</span>`);
 }
 async function typingThenSay(char, text){
-  const u=uiOf(char.id); const {row, col, nl}=buildRow(u, false);
+  const u=uiOf(char.id); const {row, col, nl}=buildRow(u, false, char.id);
   const bb=document.createElement('div'); bb.className='xbubble typing'; bb.style.background=inkBubbleBg(u.rgb); bb.innerHTML='<i></i><i></i><i></i>';
   col.appendChild(bb); chatEl.appendChild(row); scrollDown();
   await sleep(420+Math.random()*520);
@@ -1256,6 +1434,286 @@ function saveSettings(){
   clearTimeout(saveSettings._t); saveSettings._t=setTimeout(()=>{ s.style.display='none'; }, 1700);
 }
 
+/* ============================================================
+   「设置」页（挂坠栏·设置）：表情包(占位) / 备注 / 头像 / 背景
+   ============================================================ */
+function bsMk(t,c){ const e=document.createElement(t); if(c) e.className=c; return e; }
+
+/* —— 背景可选项（缩略图即用真图渲染，无需知道长相）—— */
+const BG_MAP = {
+  newBG1:        { url:'assets/bg/newBG1.png?v=20260628a', label:'墨山', sub:'现用' },
+  'landscape-1': { url:'assets/bg/landscape-1.png',        label:'远山', sub:'楼阁瀑布' },
+  'landscape-2': { url:'assets/bg/landscape-2.png',        label:'江畔', sub:'飞鹤梅枝' },
+  newBG2:        { url:'assets/bg/newBG2.png',             label:'烟峦', sub:'备选' },
+  newBG3:        { url:'assets/bg/newBG3.png',             label:'云壑', sub:'备选' },
+};
+const BG_ORDER = ['newBG1','landscape-1','landscape-2','newBG2','newBG3'];
+function applyBg(){ const b=BG_MAP[settings.bg]||BG_MAP.newBG1; document.documentElement.style.setProperty('--bg-img','url('+b.url+')'); }
+
+/* 设置页成员：头像分区含玩家自己；备注分区只列 NPC */
+function bsMembers(){
+  const list = CHARACTERS.map(c=>{ const m=MEMBER_META[c.id]||{key:c.glyph,color:c.color,grad:'linear-gradient(160deg,#e7e1d4,#d3c8b2)'};
+    return { id:c.id, name:c.name, key:m.key, color:m.color, grad:m.grad, npc:true }; });
+  const p=PROMPTS.playerUI;
+  list.push({ id:'player', name:p.name, key:p.glyph, color:p.gColor, grad:p.grad, npc:false });
+  return list;
+}
+
+/* 一 · 表情包库（占位，无后端）*/
+const BS_STK = ['作揖','拂袖','御剑','炼丹','结印','饮酒','抚琴'];
+function bsBuildStickers(){
+  const box=$('#bsStk'); if(!box) return; box.innerHTML='';
+  BS_STK.forEach(lb=>{
+    const cell=bsMk('div','bs-stk');
+    const rune=bsMk('div','rune'); rune.textContent='符';
+    const t=bsMk('span','lb'); t.textContent=lb;
+    cell.appendChild(rune); cell.appendChild(t); box.appendChild(cell);
+  });
+  const add=bsMk('div','bs-stk-add'); add.innerHTML='<span class="plus">＋</span><span class="t">添加</span>';
+  add.addEventListener('click', ()=> toast('表情包功能待做～'));
+  box.appendChild(add);
+}
+
+/* 二 · 道友备注 */
+function bsBuildRemarks(){
+  const box=$('#bsRemarks'); if(!box) return; box.innerHTML='';
+  bsMembers().filter(m=>m.npc).forEach(m=>{
+    const row=bsMk('div','bs-rm');
+    const av=bsMk('div','bs-rm-av'); av.style.background=m.grad; av.style.color=m.color; paintAvatar(av, m.id, {glyph:m.key});
+    const nm=bsMk('span','bs-rm-name'); nm.textContent=m.name;
+    const field=bsMk('div','bs-rm-field');
+    const inp=document.createElement('input'); inp.type='text'; inp.placeholder='点此题写备注…';
+    inp.value=(settings.remarks&&settings.remarks[m.id])||'';
+    inp.addEventListener('input', ()=>{ const v=inp.value.trim(); if(v) settings.remarks[m.id]=v; else delete settings.remarks[m.id]; });
+    inp.addEventListener('change', ()=>{ persist(); });
+    const pen=document.createElementNS('http://www.w3.org/2000/svg','svg'); // 小笔图标
+    pen.setAttribute('width','13'); pen.setAttribute('height','13'); pen.setAttribute('viewBox','0 0 24 24'); pen.setAttribute('fill','none'); pen.setAttribute('stroke','#b3a994'); pen.setAttribute('stroke-width','1.7'); pen.setAttribute('stroke-linecap','round'); pen.setAttribute('stroke-linejoin','round');
+    pen.innerHTML='<path d="M5 19 L18.5 5.5"></path><path d="M14.5 5.5 L18.5 9.5"></path><path d="M5 19 L9.2 18"></path>';
+    field.appendChild(inp); field.appendChild(pen);
+    row.appendChild(av); row.appendChild(nm); row.appendChild(field); box.appendChild(row);
+  });
+}
+
+/* 三 · 道友头像 */
+function bsBuildAvatars(){
+  const box=$('#bsAvatars'); if(!box) return; box.innerHTML='';
+  bsMembers().forEach(m=>{
+    const cell=bsMk('div','bs-av');
+    const avbox=bsMk('div','bs-av-box');
+    const pic=bsMk('div','bs-av-pic'); pic.style.background=m.grad; pic.style.color=m.color;
+    const a=settings.avatars && settings.avatars[m.id];
+    if(a && a.src){ const ic=document.createElement('i'); ic.style.backgroundImage='url('+a.src+')'; ic.style.backgroundPosition=(a.px==null?50:a.px)+'% '+(a.py==null?50:a.py)+'%'; ic.style.transform='scale('+(a.scale||1)+')'; pic.appendChild(ic); }
+    else { pic.appendChild(document.createTextNode(m.key)); }
+    const cam=bsMk('div','bs-av-cam'); cam.innerHTML='<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#f4ecdc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.6 H6.4 L7.7 6.6 H16.3 L17.6 8.6 H21 V19 H3 Z"></path><circle cx="12" cy="13.1" r="3.1"></circle></svg>';
+    avbox.appendChild(pic); avbox.appendChild(cam);
+    const nm=bsMk('span','bs-av-nm'); nm.textContent=m.name;
+    cell.appendChild(avbox); cell.appendChild(nm);
+    cell.addEventListener('click', ()=> bsPickAvatar(m.id, m.name));
+    box.appendChild(cell);
+  });
+}
+
+/* 四 · 山水背景 */
+function bsBuildBg(){
+  const box=$('#bsBg'); if(!box) return; box.innerHTML='';
+  BG_ORDER.forEach(key=>{
+    const b=BG_MAP[key]; if(!b) return;
+    const opt=bsMk('div','bs-bg'+(settings.bg===key?' on':''));
+    const th=bsMk('div','bs-bg-th'); th.style.backgroundImage='url('+b.url+')';
+    const ck=bsMk('div','bs-bg-check'); ck.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#f4ecdc" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12.5 10 17.5 19 7"></polyline></svg>';
+    th.appendChild(ck);
+    const cap=bsMk('div','bs-bg-cap');
+    const lb=bsMk('span','bs-bg-lb'); lb.textContent=b.label;
+    const sub=bsMk('span','bs-bg-sub'); sub.textContent=b.sub;
+    cap.appendChild(lb); cap.appendChild(sub);
+    opt.appendChild(th); opt.appendChild(cap);
+    opt.addEventListener('click', ()=>{ settings.bg=key; applyBg(); persist(); bsBuildBg(); });
+    box.appendChild(opt);
+  });
+}
+
+/* —— 头像上传 + 裁切 —— */
+/* 头像必须先压再存：原图动辄两三 MB，转成 base64 还要再涨三成，几张就把
+   localStorage 的 5MB 配额撑爆，于是 persist() 全线失败、聊天记录一条都存不进去。
+   头像最大显示不到 100px，512px 绰绰有余。
+   裁切用的是 px/py 百分比 + scale 倍数，与源图像素尺寸无关，所以压缩不会让取景跑位。 */
+function shrinkAvatarSrc(src, max=512, quality=.85){
+  return new Promise(resolve=>{
+    if(typeof src!=='string' || src.slice(0,11)!=='data:image/'){ resolve(src); return; }
+    const img=new Image();
+    img.onload=()=>{
+      try{
+        const r=Math.min(1, max/Math.max(img.width, img.height));
+        const cv=document.createElement('canvas');
+        cv.width =Math.max(1, Math.round(img.width  * r));
+        cv.height=Math.max(1, Math.round(img.height * r));
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        const out=cv.toDataURL('image/jpeg', quality);
+        resolve(out.length < src.length ? out : src);   // 压不小就保留原图
+      }catch(e){ resolve(src); }
+    };
+    img.onerror=()=>resolve(src);
+    img.src=src;
+  });
+}
+let bsPendingId=null, cropState=null;
+function bsPickAvatar(id){ bsPendingId=id; const f=$('#avFile'); if(f){ f.value=''; f.click(); } }
+function bsOnFile(e){
+  const file=e.target.files && e.target.files[0]; if(!file || !bsPendingId) return;
+  const r=new FileReader();
+  r.onload=()=>{ cropOpen(bsPendingId, r.result); };
+  r.readAsDataURL(file);
+}
+function cropOpen(id, src){
+  const m=bsMembers().find(x=>x.id===id);
+  const a=settings.avatars && settings.avatars[id];
+  cropState={ id, src, px:(a&&a.px!=null)?a.px:50, py:(a&&a.py!=null)?a.py:50, scale:(a&&a.scale)?a.scale:1.1 };
+  $('#cropSub').textContent='为「'+(m?m.name:'道友')+'」题写新颜 · 拖动取景，缩放定格';
+  $('#cropZoom').value=cropState.scale;
+  cropPaint();
+  $('#cropScreen').classList.add('open');
+}
+function cropPaint(){
+  if(!cropState) return;
+  const img=$('#cropImg');
+  img.style.backgroundImage='url('+cropState.src+')';
+  img.style.backgroundPosition=cropState.px+'% '+cropState.py+'%';
+  img.style.transform='scale('+cropState.scale+')';
+}
+function cropClose(){ $('#cropScreen').classList.remove('open'); cropState=null; bsPendingId=null; }
+async function cropConfirm(){
+  if(!cropState) return;
+  const id=cropState.id, px=cropState.px, py=cropState.py, scale=cropState.scale;
+  const src=await shrinkAvatarSrc(cropState.src);   // 先压缩再入库，别把原图塞进 localStorage
+  settings.avatars[id]={ src, px, py, scale };
+  persist();
+  bsBuildAvatars(); bsBuildRemarks(); renderAll();
+  cropClose();
+}
+function cropDragStart(e){
+  if(!cropState) return;
+  const p=e.touches?e.touches[0]:e; const sx=p.clientX, sy=p.clientY;
+  const spx=cropState.px, spy=cropState.py, k=0.22/(cropState.scale||1);
+  const move=(ev)=>{ const q=ev.touches?ev.touches[0]:ev;
+    cropState.px=clamp(spx-(q.clientX-sx)*k,0,100); cropState.py=clamp(spy-(q.clientY-sy)*k,0,100);
+    cropPaint(); if(ev.cancelable) ev.preventDefault(); };
+  const up=()=>{ window.removeEventListener('mousemove',move); window.removeEventListener('mouseup',up); window.removeEventListener('touchmove',move); window.removeEventListener('touchend',up); };
+  window.addEventListener('mousemove',move); window.addEventListener('mouseup',up);
+  window.addEventListener('touchmove',move,{passive:false}); window.addEventListener('touchend',up);
+}
+
+function openBasicSet(){ bsBuildStickers(); bsBuildRemarks(); bsBuildAvatars(); bsBuildBg(); $('#basicSetScreen').classList.add('open'); }
+function closeBasicSet(){ persist(); renderAll(); $('#basicSetScreen').classList.remove('open'); }
+function saveBasic(){
+  persist(); renderAll();
+  const s=$('#bsSaved'); s.style.display='inline-flex'; s.style.animation='none'; void s.offsetWidth; s.style.animation='';
+  clearTimeout(saveBasic._t); saveBasic._t=setTimeout(()=>{ s.style.display='none'; }, 1700);
+}
+
+/* ============================================================
+   「灵讯搜索」页（顶栏·搜索）：实时检索群聊记录 + 高亮 + 跳转原文
+   ============================================================ */
+let scQuery='', scCat='全部';
+function scEsc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function scHighlight(text,q){
+  if(!q) return scEsc(text);
+  const hay=text.toLowerCase(), needle=q.toLowerCase(); let out='', i=0;
+  while(i<text.length){
+    const idx=hay.indexOf(needle,i);
+    if(idx===-1){ out+=scEsc(text.slice(i)); break; }
+    if(idx>i) out+=scEsc(text.slice(i,idx));
+    out+='<span class="sc-hl">'+scEsc(text.slice(idx,idx+q.length))+'</span>';
+    i=idx+q.length;
+  }
+  return out;
+}
+function scMatches(q){ const n=q.toLowerCase(); return messages.filter(m=> m.who!=='sys' && m.text && m.text.toLowerCase().indexOf(n)!==-1); }
+function scAddHistory(q){ q=(q||'').trim(); if(!q) return; settings.searchHistory=[q, ...(settings.searchHistory||[]).filter(w=>w!==q)].slice(0,8); persist(); }
+function scClearHistory(){ settings.searchHistory=[]; persist(); scRender(); }
+
+function openSearch(){ scQuery=''; scCat='全部'; const inp=$('#scInput'); if(inp) inp.value=''; scRender(); $('#searchScreen').classList.add('open'); try{ inp.focus(); }catch(e){} }
+function closeSearch(){ const inp=$('#scInput'); if(inp) inp.blur(); $('#searchScreen').classList.remove('open'); }
+
+function scRender(){
+  const body=$('#scBody'); if(!body) return;
+  const q=scQuery.trim();
+  $('#scClear').style.display=scQuery?'flex':'none';
+  body.innerHTML='';
+  if(!q){ scRenderInitial(body); return; }
+  const matches=scMatches(q);
+  if(!matches.length){ scRenderEmpty(body,q); return; }
+  scRenderResults(body,q,matches);
+}
+function scRenderInitial(body){
+  const hist=settings.searchHistory||[];
+  if(!hist.length){
+    const h=bsMk('div','sc-hint'); h.innerHTML='输入关键词<br>搜寻群中往来灵讯';
+    body.appendChild(h);
+    if(IS_SHOWCASE){ const n=bsMk('div','sc-hint'); n.style.paddingTop='14px'; n.style.fontSize='12px'; n.textContent='mock 模式 · 只检索本页的占位对话'; body.appendChild(n); }
+    return;
+  }
+  const sec=bsMk('div','sc-sec');
+  const t=bsMk('span','sc-sec-t'); t.textContent='近期寻访';
+  const clr=bsMk('span','sc-clearhist'); clr.textContent='清空'; clr.addEventListener('click', scClearHistory);
+  sec.appendChild(t); sec.appendChild(clr); body.appendChild(sec);
+  const chips=bsMk('div','sc-chips');
+  hist.forEach(w=>{
+    const chip=bsMk('div','sc-chip');
+    chip.innerHTML='<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#8a8273" stroke-width="2" stroke-linecap="round" style="flex:0 0 auto"><circle cx="12" cy="12" r="9"></circle><path d="M12 7 V12 L15.5 14"></path></svg>';
+    chip.appendChild(document.createTextNode(w));
+    chip.addEventListener('click', ()=>{ scQuery=w; scCat='全部'; $('#scInput').value=w; scRender(); scAddHistory(w); });
+    chips.appendChild(chip);
+  });
+  body.appendChild(chips);
+}
+function scRenderEmpty(body,q){
+  const wrap=bsMk('div','sc-empty');
+  const enso=bsMk('div','sc-empty-enso'); const sp=document.createElement('span'); sp.textContent='寻无'; enso.appendChild(sp);
+  const t=bsMk('div','sc-empty-t'); t.innerHTML='遍览群中灵讯，未见「<b>'+scEsc(q)+'</b>」踪迹';
+  wrap.appendChild(enso); wrap.appendChild(t); body.appendChild(wrap);
+}
+function scRenderResults(body,q,matches){
+  // 分类：全部 + 出现过的发言者（按角色定义顺序 + 玩家）
+  const order=[...CHARACTERS.map(c=>c.id),'player'];
+  const present=order.filter(id=> matches.some(m=>m.who===id));
+  if(scCat!=='全部' && !present.includes(scCat)) scCat='全部';
+  const cats=bsMk('div','sc-cats');
+  [{id:'全部',label:'全部'}].concat(present.map(id=>({id,label:uiOf(id).name}))).forEach(c=>{
+    const chip=bsMk('div','sc-cat'+(scCat===c.id?' on':'')); chip.textContent=c.label;
+    chip.addEventListener('click', ()=>{ scCat=c.id; scRender(); });
+    cats.appendChild(chip);
+  });
+  body.appendChild(cats);
+  const shown = scCat==='全部' ? matches : matches.filter(m=>m.who===scCat);
+  const cnt=bsMk('div','sc-count'); cnt.innerHTML='于群中觅得 <b>'+shown.length+'</b> 条灵讯'; body.appendChild(cnt);
+  shown.forEach((m,i)=>{
+    const u=uiOf(m.who);
+    const card=bsMk('div','sc-card'); card.style.animationDelay=(i*0.04)+'s';
+    const av=bsMk('div','sc-card-av'); av.style.background=u.grad; av.style.color=u.gColor; paintAvatar(av, m.who, u);
+    const main=bsMk('div','sc-card-main');
+    const head=bsMk('div','sc-card-head');
+    const who=bsMk('span','sc-card-who'); who.textContent=u.name;
+    const role=bsMk('span','sc-card-role'); role.textContent=u.tag; role.style.color=u.tagColor; role.style.background=u.tagBg; role.style.border='1px solid '+u.tagBd;
+    const time=bsMk('span','sc-card-time'); time.textContent=m.time||'';
+    head.appendChild(who); head.appendChild(role); head.appendChild(time);
+    const txt=bsMk('div','sc-card-text'); txt.innerHTML=scHighlight(m.text,q);
+    main.appendChild(head); main.appendChild(txt);
+    card.appendChild(av); card.appendChild(main);
+    card.addEventListener('click', ()=>{ scAddHistory(q); scJumpTo(m.id); });
+    body.appendChild(card);
+  });
+}
+function scJumpTo(mid){
+  closeSearch();
+  setTimeout(()=>{
+    const row=chatEl.querySelector('[data-mid="'+mid+'"]');
+    if(!row) return;
+    row.scrollIntoView({block:'center', behavior:'smooth'});
+    const bb=row.querySelector('.xbubble');
+    if(bb){ bb.classList.remove('sc-flash'); void bb.offsetWidth; bb.classList.add('sc-flash'); setTimeout(()=>bb.classList.remove('sc-flash'),1600); }
+  }, 60);
+}
+
 /* ---------- 计时器（自发言） ---------- */
 function applyTimer(){
   if(timerHandle){ clearInterval(timerHandle); timerHandle=null; }
@@ -1265,9 +1723,11 @@ function updateTimerLabel(){
   $('#timerState').textContent = settings.timerOn ? ('· 自动冒泡：每 '+settings.intervalMin+' 分钟') : '· 自动冒泡：关（用左侧按钮手动）';
 }
 
-/* ---------- 持久化 ---------- */
+/* ---------- 持久化 ----------
+   showcase 模式不存聊天记录与计量（消息是固定占位），但备注/头像/背景/搜索history
+   是纯前端的个性化，照样存本机，刷新后还在——这正是「设置」页要演示的东西。 */
 async function persist(){
-  const value=IS_SHOWCASE?{notes}:{messages,notes,settings,counters};
+  const value=IS_SHOWCASE?{notes,settings}:{messages,notes,settings,counters};
   await Store.set('xz_groupchat_v1',JSON.stringify(value));
 }
 async function restore(){
@@ -1276,7 +1736,7 @@ async function restore(){
     if(raw){ const d=JSON.parse(raw);
       if(!IS_SHOWCASE && d.messages) messages=d.messages.filter(m=>m && m.who!=='sys');  // 丢掉历史里的系统行/报错
       if(d.notes) notes={...notes,...d.notes};
-      if(!IS_SHOWCASE && d.settings) settings={...DEFAULTS,...d.settings};
+      if(d.settings) settings={...DEFAULTS,...d.settings};
       if(!IS_SHOWCASE && d.counters) Object.assign(counters,d.counters);
     }
   }catch(e){}
@@ -1295,7 +1755,13 @@ function resetSession(){
   window.addEventListener('error', e=>{ try{ toast('脚本出错：'+(e.message||(e.error&&e.error.message)||e)); }catch(_){} });
   window.addEventListener('unhandledrejection', e=>{ try{ toast('异步出错：'+((e.reason&&e.reason.message)||e.reason)); }catch(_){} });
   await restore();
-  if(IS_SHOWCASE) applyShowcaseMode();
+  // 归一化新增设置字段（避免与 DEFAULTS 共享同一对象引用被误改）
+  settings.remarks = {...(settings.remarks||{})};
+  settings.avatars = {...(settings.avatars||{})};
+  settings.searchHistory = [...(settings.searchHistory||[])];
+  if(!settings.bg) settings.bg='newBG1';
+  applyBg();
+  if(IS_SHOWCASE){ applyShowcaseMode(); const n=$('#bsMockNote'); if(n) n.hidden=false; }
   renderAll(); renderMeter(); updateTimerLabel();
   if(!IS_SHOWCASE) applyTimer();
 
@@ -1326,6 +1792,23 @@ function resetSession(){
   })();
   $('#setBack').addEventListener('click', closeSettings);
   $('#setSave').addEventListener('click', saveSettings);
+  // 「设置」页（挂坠栏）：返回 / 保存 / 头像上传 + 裁切
+  $('#bsBack').addEventListener('click', closeBasicSet);
+  $('#bsSave').addEventListener('click', saveBasic);
+  $('#avFile').addEventListener('change', bsOnFile);
+  $('#cropCancel').addEventListener('click', cropClose);
+  $('#cropOk').addEventListener('click', cropConfirm);
+  $('#cropDo').addEventListener('click', cropConfirm);
+  $('#cropZoom').addEventListener('input', e=>{ if(cropState){ cropState.scale=+e.target.value; cropPaint(); } });
+  $('#cropBox').addEventListener('mousedown', cropDragStart);
+  $('#cropBox').addEventListener('touchstart', cropDragStart, {passive:false});
+  // 「灵讯搜索」页：搜索框 / 返回 / 取消 / 清除
+  $('#scBack').addEventListener('click', closeSearch);
+  $('#scCancel').addEventListener('click', closeSearch);
+  $('#scField').addEventListener('click', ()=>{ const i=$('#scInput'); if(i) i.focus(); });
+  $('#scInput').addEventListener('input', e=>{ scQuery=e.target.value; scCat='全部'; scRender(); });
+  $('#scInput').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); scAddHistory(scQuery); $('#scInput').blur(); } });
+  $('#scClear').addEventListener('click', ()=>{ scQuery=''; scCat='全部'; const i=$('#scInput'); i.value=''; scRender(); i.focus(); });
   if(!IS_SHOWCASE){
     document.querySelectorAll('.stepper b[data-step]').forEach(b=>{
       b.addEventListener('click',()=>doStep(b.dataset.step,+b.dataset.d));

@@ -34,7 +34,8 @@ test('index switches behavior explicitly and preserves template replacement', as
   assert.match(html, /import SHOWCASE from '\.\/src\/showcase-data\.mjs'/);
   assert.match(html, /const IS_SHOWCASE = RUNTIME\.mode === 'showcase'/);
   assert.match(html, /replace\(\/\{\{\(\\w\+\)\}\}\/g/);
-  assert.match(html, /await restore\(\);\s*if\s*\(IS_SHOWCASE\)\s*applyShowcaseMode/);
+  // restore() 之后先归一化设置字段，再显式切到 showcase 分支——中间那几行是字段规范化，不是行为分支
+  assert.match(html, /await restore\(\);[\s\S]{0,500}?if\s*\(IS_SHOWCASE\)\s*\{\s*applyShowcaseMode\(\)/);
   assert.match(html, /if\s*\(!IS_SHOWCASE && d\.messages\)/);
 });
 
