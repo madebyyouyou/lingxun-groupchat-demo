@@ -9,7 +9,7 @@ const messages = [
   {
     id: 'showcase-02',
     who: 'player',
-    text: '诸位师兄，今日的宗门委托都看过了吗？',
+    text: '诸位道友，今日的宗门委托都看过了吗？',
     kind: 'speech',
     time: '09:41',
   },
