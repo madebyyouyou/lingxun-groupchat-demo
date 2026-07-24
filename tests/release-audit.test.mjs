@@ -27,6 +27,7 @@ const allowedPngs = [
   "assets/brush/enso-red.png",
   "assets/brush/underline-ink.png",
   "assets/ui/pendant-toolbar-trim.png",
+  "docs/demo-cover.png",
 ];
 const forbiddenBasenames = new Set([
   "BACKEND.md",
@@ -284,7 +285,7 @@ test("optional recording bundle is absent or complete", async () => {
   const docs = files.filter((file) => file.startsWith("docs/"));
   if (docs.length !== 0) {
     assert.deepEqual(docs, [
-      "docs/demo-cover.jpg",
+      "docs/demo-cover.png",
       "docs/demo.mp4",
       "docs/index.html",
     ]);

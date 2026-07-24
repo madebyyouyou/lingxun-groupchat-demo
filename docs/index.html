@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>灵讯群 · 演示录屏</title>
+  <style>
+    :root {
+      color: #302b25;
+      background: #e9dfd6;
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      padding: max(24px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom));
+      background:
+        radial-gradient(circle at 18% 12%, rgba(255,255,255,.58), transparent 34%),
+        linear-gradient(145deg, #eee6de, #dfd1c5);
+    }
+    .page {
+      width: min(100%, 980px);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(240px, 1fr) minmax(280px, 430px);
+      gap: clamp(24px, 5vw, 64px);
+      align-items: center;
+    }
+    .copy { max-width: 520px; }
+    .eyebrow {
+      margin: 0 0 12px;
+      color: #7b7065;
+      font-size: 13px;
+      letter-spacing: .18em;
+    }
+    h1 {
+      margin: 0;
+      font-family: "Noto Serif SC", "Songti SC", "PingFang SC", serif;
+      font-size: clamp(30px, 5vw, 52px);
+      font-weight: 600;
+      letter-spacing: .08em;
+    }
+    .lede {
+      margin: 20px 0 0;
+      color: #62594f;
+      font-size: 15px;
+      line-height: 1.8;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 26px;
+    }
+    a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 9px 16px;
+      border: 1px solid rgba(61,52,44,.26);
+      border-radius: 999px;
+      color: #3d352e;
+      background: rgba(255,255,255,.36);
+      text-decoration: none;
+    }
+    a:hover { background: rgba(255,255,255,.62); }
+    .player {
+      width: 100%;
+      display: grid;
+      place-items: center;
+      padding: 10px;
+      border: 1px solid rgba(61,52,44,.16);
+      border-radius: 28px;
+      background: rgba(255,255,255,.28);
+      box-shadow: 0 24px 70px rgba(57,43,31,.18);
+    }
+    video {
+      display: block;
+      width: auto;
+      max-width: 100%;
+      max-height: min(88vh, 920px);
+      max-height: min(88svh, 920px);
+      aspect-ratio: 886 / 1920;
+      object-fit: contain;
+      border-radius: 20px;
+      background: #111;
+    }
+    .fallback {
+      margin: 16px 0 0;
+      color: #7b7065;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+    @media (max-width: 760px) {
+      body { padding-inline: 14px; }
+      .page {
+        grid-template-columns: 1fr;
+        gap: 22px;
+      }
+      .copy { max-width: none; }
+      .lede { margin-top: 12px; }
+      .actions { margin-top: 16px; }
+      .player { padding: 7px; border-radius: 22px; }
+      video {
+        width: 100%;
+        max-height: 78vh;
+        max-height: 78svh;
+        border-radius: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="copy">
+      <p class="eyebrow">PORTFOLIO RECORDING · 01:23</p>
+      <h1>灵讯群演示录屏</h1>
+      <p class="lede">
+        竖屏原片保留原始尺寸与编码，展示真实模型模式下的群聊交互、输入状态和 prompt 调试视图。
+        页面不会请求账号、模型或外部视频平台。
+      </p>
+      <div class="actions">
+        <a href="../">返回在线体验</a>
+        <a href="demo.mp4" download>下载原片</a>
+      </div>
+      <p class="fallback">
+        原片为 HEVC/H.265。若当前浏览器无法解码，请使用“下载原片”在系统播放器中观看。
+      </p>
+    </section>
+
+    <div class="player">
+      <video
+        controls
+        playsinline
+        preload="metadata"
+        poster="demo-cover.png"
+      >
+        <source src="demo.mp4" type="video/mp4">
+        当前浏览器无法播放此视频，请下载原片观看。
+      </video>
+    </div>
+  </main>
+</body>
+</html>

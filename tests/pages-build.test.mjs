@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { access, readdir, readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
@@ -21,6 +22,10 @@ async function walk(directory, prefix = '') {
   return result;
 }
 
+async function sha256(file) {
+  return createHash('sha256').update(await readFile(file)).digest('hex');
+}
+
 test('Pages build contains only browser-safe files', async () => {
   await rm(dist, { recursive: true, force: true });
   const { preparePages } = await import('../scripts/prepare-pages.mjs');
@@ -32,6 +37,9 @@ test('Pages build contains only browser-safe files', async () => {
     'prompts/prompts.public.mjs',
     'src/runtime-config.mjs',
     'src/showcase-data.mjs',
+    'video/demo-cover.png',
+    'video/demo.mp4',
+    'video/index.html',
   ]) {
     assert.ok(files.includes(required), required);
   }
@@ -46,4 +54,14 @@ test('Pages build contains only browser-safe files', async () => {
   await access(path.join(dist, 'assets/manifest.json'));
   const html = await readFile(path.join(dist, 'index.html'), 'utf8');
   assert.doesNotMatch(html, /(?:src|href)=["']\//);
+  const videoHtml = await readFile(path.join(dist, 'video/index.html'), 'utf8');
+  assert.doesNotMatch(videoHtml, /(?:src|href)=["']\//);
+  assert.equal(
+    await sha256(path.join(dist, 'video/demo.mp4')),
+    await sha256(path.join(root, 'docs/demo.mp4')),
+  );
+  assert.equal(
+    await sha256(path.join(dist, 'video/demo-cover.png')),
+    await sha256(path.join(root, 'docs/demo-cover.png')),
+  );
 });

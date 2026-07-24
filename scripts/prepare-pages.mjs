@@ -22,7 +22,7 @@ const files = [
   'assets/ui/pendant-toolbar-trim.png',
 ];
 
-const videoFiles = ['docs/index.html', 'docs/demo-cover.jpg', 'docs/demo.mp4'];
+const videoFiles = ['docs/index.html', 'docs/demo-cover.png', 'docs/demo.mp4'];
 
 export async function preparePages({
   root = defaultRoot,
@@ -43,7 +43,7 @@ export async function preparePages({
   );
   if (present.length !== 0 && present.length !== videoFiles.length) {
     throw new Error(
-      'Video bundle must contain index.html, demo-cover.jpg, and demo.mp4',
+      'Video bundle must contain index.html, demo-cover.png, and demo.mp4',
     );
   }
   if (present.length === videoFiles.length) {
