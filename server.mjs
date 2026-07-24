@@ -3,12 +3,12 @@
 //  作用：① 静态托管 index.html 与 assets/*
 //        ② 实现 POST /v1/messages（前端的 AI 入口）
 //
-//  两种模式（用环境变量 XZ_MODE 切换；默认 claude）：
+//  两种模式（用环境变量 XZ_MODE 切换；默认 mock）：
 //    XZ_MODE=mock   —— 不调用任何大模型，后端直接合成「符合人设」的台词。
 //                      零依赖、零额度，立刻能玩，用来验证整条 UI / 回合 / PASS 链路。
 //    XZ_MODE=claude —— 包装命令行 `claude -p`，复用你的订阅额度（需该终端已登录）。
 //
-//  零第三方依赖，只用 Node 内置模块。Node ≥ 18 即可（实测 v24）。
+//  零第三方依赖，只用 Node 内置模块。Node ≥ 20。
 //  启动：  node server.mjs            （默认 mock 演示）
 //          XZ_MODE=claude node server.mjs   （接真 AI；Windows PowerShell 见 start.ps1）
 // ============================================================
@@ -77,7 +77,7 @@ async function serveStatic(req, res, urlPath) {
 //  mock 模式：按人设合成一句台词（含一定概率 [PASS]）
 //  —— 通过 prompt 里角色 persona 的【标题】识别是哪位 NPC。
 // ============================================================
-// 台词与识别标记都从 prompts/prompts.mjs 的角色数据派生，这里不再硬编码。
+// 台词与识别标记都从 prompts/prompts.public.mjs 的角色数据派生，这里不再硬编码。
 //
 // 识别标记取 persona 首行的【方括号标题】：这个格式只在人设段出现，
 // 群聊历史里用的是「剑灵：」这种不带括号的显示名，两者永不冲突。
@@ -113,7 +113,13 @@ function callClaudeCLI({ model, system, prompt }) {
 
     // 清掉「宿主注入」的代理/鉴权变量，让子进程用本终端的订阅登录（普通终端里本就没有这些，等于无副作用）
     const env = { ...process.env };
-    for (const k of ['ANTHROPIC_BASE_URL','ANTHROPIC_API_KEY','ANTHROPIC_AUTH_TOKEN','ANTHROPIC_MODEL']) delete env[k];
+    for (const k of [
+      'ANTHROPIC_BASE_URL',
+      'ANTHROPIC_API_KEY',
+      'ANTHROPIC_AUTH_TOKEN',
+      'ANTHROPIC_MODEL',
+      'CLAUDE_CODE_OAUTH_TOKEN',
+    ]) delete env[k];
 
     const child = spawn('claude', args, { env, stdio:['pipe','pipe','pipe'], shell: process.platform === 'win32' });
     let out = '', err = '';
@@ -172,7 +178,13 @@ async function handleMessages(req, res) {
 const server = createServer(async (req, res) => {
   const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
   try {
-    if (req.method === 'GET' && urlPath === '/healthz') {
+    if (req.method === 'GET' && urlPath === '/src/runtime-config.mjs') {
+      res.writeHead(200, {
+        'Content-Type':'text/javascript; charset=utf-8',
+        'Cache-Control':'no-store',
+      });
+      res.end("export default Object.freeze({ mode: 'backend' });\n");
+    } else if (req.method === 'GET' && urlPath === '/healthz') {
       res.writeHead(200, {'Content-Type':'application/json'}).end(JSON.stringify({ ok:true, mode:MODE }));
     } else if (req.method === 'POST' && urlPath === '/v1/messages') {
       await handleMessages(req, res);
@@ -188,14 +200,15 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
+  const boundPort = server.address().port;
   console.log('');
   console.log('  ┌─────────────────────────────────────────────┐');
   console.log('  │   青云宗 · 同门灵讯群  后端已启动            │');
   console.log('  └─────────────────────────────────────────────┘');
   console.log(`   模式 MODE = ${MODE.toUpperCase()}` + (MODE==='mock' ? '（演示·不调用大模型）' : '（接 claude -p 真 AI）'));
-  console.log(`   本机访问 : http://localhost:${PORT}`);
-  console.log(`   手机访问 : http://<本机局域网IP>:${PORT}`);
-  console.log(`   健康检查 : http://localhost:${PORT}/healthz`);
+  console.log(`   本机访问 : http://localhost:${boundPort}`);
+  console.log(`   手机访问 : http://<本机局域网IP>:${boundPort}`);
+  console.log(`   健康检查 : http://localhost:${boundPort}/healthz`);
   if (MODE !== 'mock') console.log('   提示：claude 模式需本终端已登录（claude → /login）。未登录时前端会提示。');
   console.log('   按 Ctrl+C 停止。\n');
 });

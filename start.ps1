@@ -13,7 +13,7 @@ $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
 
 if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
-  Write-Host 'Startup failed: node was not found. Please install Node.js 18 or newer.' -ForegroundColor Red
+  Write-Host 'Startup failed: node was not found. Please install Node.js 20 or newer.' -ForegroundColor Red
   exit 1
 }
 

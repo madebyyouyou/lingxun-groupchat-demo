@@ -5,11 +5,11 @@
 #   ./start.sh claude       真实模型：为每条发言 spawn 一个 CLI 子进程，走本机登录态
 #   PORT=9000 ./start.sh    换端口
 
-set -e
-cd "$(dirname "$0")"
+set -eu
+cd -- "$(dirname -- "$0")"
 
 if ! command -v node >/dev/null 2>&1; then
-  echo "Startup failed: node was not found. Please install Node.js 18 or newer." >&2
+  echo "Startup failed: node was not found. Please install Node.js 20 or newer." >&2
   exit 1
 fi
 
@@ -21,4 +21,4 @@ if [ "$MODE" = "claude" ]; then
   echo "Claude mode requires this terminal to be logged in already."
 fi
 
-XZ_MODE="$MODE" PORT="$PORT" node server.mjs
+XZ_MODE="$MODE" PORT="$PORT" exec node ./server.mjs
